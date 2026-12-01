@@ -113,7 +113,7 @@ $${#eq-ringtest}
 
 Reproducibility of the SML reference methods for a soil descriptor can be measured through such a ringtest.
 The thresholds to define equivalence of a non-reference method can then be based on the level of reproducibility of the reference method.
-If the reference method $Y$ is reproducible up to a value of $\sigma^2_R$, then a non-reference method $X$ could be defined as equivalent if the difference has an expected value of 0 over the whole range of the soil descriptor and if the difference falls within a pre-defined range with a certain probability (for example a range of 2 times $\sigma^2_R$ with a probability of 95%):
+If the reference method $Y$ is reproducible up to a value of $\sigma^2_R$, then a non-reference method $X$ could be defined as equivalent if the difference has an expected value of 0 over the whole range of the soil descriptor and if the difference falls within a pre-defined range with a certain probability (for example a range of 2 times $\sigma_R$ with a probability of 95%):
 
 $$
 \begin{aligned}
