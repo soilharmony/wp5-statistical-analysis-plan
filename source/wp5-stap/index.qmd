@@ -12,7 +12,10 @@ library(officer)
 ```{r}
 #| tbl-cap: "Project data"
 
-sh_website <- "https://mission-soil-platform.ec.europa.eu/index.php/project-hub/soilharmony"
+sh_website <- paste0(
+  "https://mission-soil-platform.ec.europa.eu/",
+  "index.php/project-hub/soilharmony"
+)
 
 darkbrown <- rgb(124, 94, 57, maxColorValue = 250)
 

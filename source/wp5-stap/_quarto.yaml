@@ -14,7 +14,7 @@ book:
     - transfer-functions.qmd
     - pedotransfer-functions.qmd
     - validation.qmd
-    - design-Rpackage.qmd
+    - design-rpackage.qmd
     # insert chapters here -->
     - references.qmd
 

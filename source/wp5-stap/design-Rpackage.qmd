@@ -1,5 +1,7 @@
 # Design of the R-package
 
+R
+
 name of the package: `soilharmony`
 
 development approach (checklist)
