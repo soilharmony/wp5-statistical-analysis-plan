@@ -44,7 +44,7 @@ set.seed(123)
 x <- rnorm(100, mean = 7, sd = 2)
 y <- rnorm(100, mean = x, sd = .1)
 df <- data.frame(
-  x = x, 
+  x = x,
   y = y,
   d = y - x,
   m = (x + y) / 2
@@ -63,7 +63,7 @@ ggplot(df, aes(m, d)) +
   geom_hline(yintercept = loa, lty = 3, color = "red") +
   annotate("text", x = 2, y = loa - .02, label = "LoA", color = "red") +
   scale_x_continuous(breaks = seq(3, 10, 1)) +
-  theme_minimal() + 
+  theme_minimal() +
   labs(x = "M = (Y + X) / 2",
        y = "D = Y - X",
        caption = "simulated data")
@@ -137,15 +137,16 @@ In @fig-equivalence we show an example of how this could look: the variable ROPE
 #| label: fig-ringtest
 #| fig-caption: "Data from an inter-laboratory ringtest"
 
-library(ringtest) # remotes::install_github("bserrien/ringtest")
+# ringtest package is on github: bserrien/ringtest
+library(ringtest)
 data("ringtest_demo")
 
-cellstats <- calc_cell_stats(ringtest_demo) |> 
+cellstats <- calc_cell_stats(ringtest_demo) |>
   calc_mandel_hk()
 
 outliers <- test_outliers(cellstats)
 
-ringtest_demo_clean <- ringtest_demo |> 
+ringtest_demo_clean <- ringtest_demo |>
   filter(
     !(lab == "Lab_08" & level == "Level_2"),
     !(lab == "Lab_10" & level == "Level_5")
@@ -154,7 +155,7 @@ ringtest_demo_clean <- ringtest_demo |>
 ggplot(ringtest_demo_clean, aes(level, value, color = lab)) +
   geom_point(position = position_jitterdodge()) +
   theme_minimal() +
-  labs(x = "Sample Id", y = "soil descriptor (A.U.)", 
+  labs(x = "Sample Id", y = "soil descriptor (A.U.)",
        caption = "simulated data", color = "Lab code")
 ```
 
@@ -170,8 +171,12 @@ ggplot(precision_tbl, aes(m_hat, s_R)) +
   geom_point() +
   geom_line() +
   geom_line(aes(y = fit$fitted.values.raw), color = "red") +
-  labs(x = "x = soil descriptor (A.U.)", y = "reproducibility (sigma)",
-       subtitle = bquote("characteristic function:"~sigma == sqrt(alpha^2 + beta^2 * x^2))) +
+  labs(
+    x = "x = soil descriptor (A.U.)", y = "reproducibility (sigma)",
+    subtitle = bquote(
+      "characteristic function:" ~ sigma == sqrt(alpha^2 + beta^2 * x^2)
+    )
+  ) +
   theme_minimal()
 ```
 
@@ -180,28 +185,30 @@ ggplot(precision_tbl, aes(m_hat, s_R)) +
 #| fig-cap: "Demonstrating method equivalence with a variable ROPE that is based on a ringtest."
 
 set.seed(123)
-N <- 100
-y <- runif(N, 10, 50)
+n <- 100
+y <- runif(n, 10, 50)
 # method III makes predictions for s^2 => need to take sqrt()
-s <- sqrt( predict(fit, newdata = data.frame(m = y)) )
-x <- rnorm(N, mean = y, sd = s)
+s <- sqrt(predict(fit, newdata = data.frame(m = y)))
+x <- rnorm(n, mean = y, sd = s)
 
 df <- data.frame(y = y, x = x, s = s)
 
-prop_within_rope <- df |> 
-  summarise(p = mean(between(y - x, -2*s, +2*s))) |> 
+prop_within_rope <- df |>
+  summarise(p = mean(between(y - x, -2 * s, +2 * s))) |>
   pull(p)
 
 ggplot(df, aes(y, y - x)) +
   geom_point() +
   geom_smooth(fill = "blue", alpha = .1) +
-  geom_line(aes(y = 2*s), lty = 2, color = "blue") +
-  geom_line(aes(y = -2*s), lty = 2, color = "blue") +
+  geom_line(aes(y = 2 * s), lty = 2, color = "blue") +
+  geom_line(aes(y = -2 * s), lty = 2, color = "blue") +
   geom_hline(yintercept = 0, lty = 2, color = "blue") +
   labs(x = "reference method (A.U.)", y = "diff(reference - new) method") +
   annotate(
     "text", x = 20, y = 0.3, color = "blue",
-    label = glue::glue("% observation within ROPE: {sprintf('%.2f', prop_within_rope)}")
+    label = glue::glue(
+      "% observation within ROPE: {sprintf('%.2f', prop_within_rope)}"
+    )
   ) +
   theme_minimal()
 ```
@@ -232,7 +239,7 @@ meth_equiv <- tribble(
 
 flextable(meth_equiv) |>
   autofit() |>
-  theme_box() |> 
+  theme_box() |>
   bg(bg = darkbrown, part = "header") |>
   color(color = "white", part = "header")
 ```
