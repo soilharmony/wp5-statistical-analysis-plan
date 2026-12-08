@@ -80,9 +80,7 @@ The prediction should include a quantification of prediction uncertainty, i.e. t
 Different types of statistical models can be used for $f$ and we review several in the chapter on TF.
 In statistical notation, a TF is thus an equation of the form:
 
-$$
-\hat{Y},\left[\hat{Y}_l;\hat{Y}_u\right] = \hat{f}(X_{\text{obs}}, \mathbf{Z})
-$${#eq-TF}
+$$\hat{Y},\left[\hat{Y}_l;\hat{Y}_u\right] = \hat{f}(X_{\text{obs}}, \mathbf{Z})$$ {#eq-TF}
 
 This statistical model needs to be estimated from data in which both methods were applied to the same soil samples (paired data from a DS or DDS study).
 In a DS-study, the paired data mix field sampling protocol and lab measurement method and thus the mapping is as follows: $X_i^{(2)} \rightarrow Y_i^{(1)}$.
@@ -97,9 +95,7 @@ A pedotransfer function (PTF) is a statistical model $g$ that allows prediction 
 There is no primary predictor variable available that measures the same physical or chemical property.
 In statistical notation, a PTF is thus an equation of the form:
 
-$$
-\hat{Y},\left[\hat{Y}_l;\hat{Y}_u\right] = \hat{g}(\mathbf{Z})
-$${#eq-PTF}
+$$\hat{Y},\left[\hat{Y}_l;\hat{Y}_u\right] = \hat{g}(\mathbf{Z})$$ {#eq-PTF}
 
 The SML mentions the use of PTFs only for the following soil descriptors: soil water holding capacity, soil air capacity and saturated hydraulic conductivity.
 This statistical model needs to be estimated from data in which the soil descriptors were actually measured with their respective SML reference methods and in which the other soil descriptors were measured at the same locations.
