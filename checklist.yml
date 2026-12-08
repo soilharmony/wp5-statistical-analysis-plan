@@ -19,5 +19,5 @@ spelling:
   ignore:
   - .github
   - LICENSE.md
-pak: []
+pak: bserrien/ringtest
 gha_install: []
