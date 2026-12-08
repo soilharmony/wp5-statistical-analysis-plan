@@ -162,9 +162,9 @@ ggplot(ringtest_demo_clean, aes(level, value, color = lab)) +
 ```{r}
 #| label: fig-reproducibility
 #| fig-cap: >
-#| Calculated reproducibility (points) and fitted value-reproducibility
-#| relationship (red) according to the ISO method
-#| (method III; characteristic function).
+#|   Calculated reproducibility (points) and fitted value-reproducibility
+#|   relationship (red) according to the ISO method
+#|   (method III; characteristic function).
 
 precision_tbl <- ringtest(ringtest_demo_clean)
 
@@ -186,8 +186,8 @@ ggplot(precision_tbl, aes(m_hat, s_R)) +
 ```{r}
 #| label: fig-equivalence
 #| fig-cap: >
-#| Demonstrating method equivalence with a variable ROPE that is based on
-#| a ringtest.
+#|   Demonstrating method equivalence with a variable ROPE that is based on
+#|   a ringtest.
 
 set.seed(123)
 n <- 100
@@ -224,13 +224,13 @@ ggplot(df, aes(y, y - x)) +
 
 Before the analysis of method equivalence starts, agreement must be made on the definition of the ROPE to avoid data-driven choices.
 Therefore this StAP publishes for each soil descriptor how method equivalence will be determined: value and method of determination of the ROPE.
-The choices can be found in @tab-methequiv and more details below (WORK in PROGRESS).
+The choices can be found in @tbl-methequiv and more details below (WORK in PROGRESS).
 
 ```{r}
-#| label: tab-methequiv
+#| label: tbl-methequiv
 #| tbl-cap: >
-#| Equivalence of reference and non-reference methods:
-#| definitions of ROPE for all soil descriptors.
+#|   Equivalence of reference and non-reference methods:
+#|   definitions of ROPE for all soil descriptors.
 
 library(flextable)
 library(officer)
