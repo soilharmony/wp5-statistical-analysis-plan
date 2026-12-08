@@ -53,5 +53,7 @@ abstract: "## SoilHarmony, Work Package 5\n\nDeliverable D5.1 – Statistical an
   and PTF life cycle (development, validation, use), which will form the basis of
   the statistical analysis plan. Best statistical practices will be identified and
   applied in the statistical analysis plan, which forms the backbone of WP5 tasks.\n\nThis
-  github repo will be used for writing the statistical analysis plan.\n"
+  github repo will be used for writing the statistical analysis plan. The pdf of the
+  final document can be found here:\n\n```\n├── source\n│ ├── checklist.R\n│ └── wp5-stap\n│
+  └── _book\n│ └── wp5-stap.pdf\n```\n"
 version: 0.0.0
