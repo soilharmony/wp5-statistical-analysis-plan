@@ -17,5 +17,4 @@ jobs:
       - uses: inbo/actions/check_project@main
         with:
           cmd: |
-            install.packages("pak")
-            pak::pkg_install("bserrien/ringtest")
+            Rscript -e 'install.packages("pak"); pak::pkg_install("bserrien/ringtest")'
