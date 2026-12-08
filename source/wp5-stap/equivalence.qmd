@@ -161,7 +161,10 @@ ggplot(ringtest_demo_clean, aes(level, value, color = lab)) +
 
 ```{r}
 #| label: fig-reproducibility
-#| fig-cap: "Calculated reproducibility (points) and fitted value-reproducibility relationship (red) according to the ISO method (method III; characteristic function)."
+#| fig-cap: >
+#| Calculated reproducibility (points) and fitted value-reproducibility
+#| relationship (red) according to the ISO method
+#| (method III; characteristic function).
 
 precision_tbl <- ringtest(ringtest_demo_clean)
 
@@ -182,7 +185,9 @@ ggplot(precision_tbl, aes(m_hat, s_R)) +
 
 ```{r}
 #| label: fig-equivalence
-#| fig-cap: "Demonstrating method equivalence with a variable ROPE that is based on a ringtest."
+#| fig-cap: >
+#| Demonstrating method equivalence with a variable ROPE that is based on
+#| a ringtest.
 
 set.seed(123)
 n <- 100
@@ -223,7 +228,9 @@ The choices can be found in @tab-methequiv and more details below (WORK in PROGR
 
 ```{r}
 #| label: tab-methequiv
-#| tbl-cap: "Equivalence of reference and non-reference methods: definitions of ROPE for all soil descriptors."
+#| tbl-cap: >
+#| Equivalence of reference and non-reference methods:
+#| definitions of ROPE for all soil descriptors.
 
 library(flextable)
 library(officer)
