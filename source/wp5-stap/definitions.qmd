@@ -5,7 +5,7 @@ In this chapter, we will translate SML terminology and requirements in clear sta
 
 :::{#fig-SML}
 
-![](media/sml-annex2-partb.png)
+![](../../media/sml-annex2-partb.png)
 
 Extract from the Soil Monitoring Law, Annex II, part B
 
@@ -49,7 +49,7 @@ The two compound samples are then analysed with two lab measurement methods ($Y$
 
 :::{#fig-DS-DDS} 
 
-![](media/double-double-sampling.png)
+![](../../media/double-double-sampling.png)
 
 Difference between double-sampling and double-double-sampling. Figure made by Lea Courteille (INRAE).
 

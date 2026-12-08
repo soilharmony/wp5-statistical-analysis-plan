@@ -29,7 +29,7 @@ format:
     include-in-header: header.tex
     include-before-body:
       text: |
-        \includepdf[pages=1]{media/title-page.pdf}
+        \includepdf[pages=1]{../../media/title-page.pdf}
 
 knitr:
   opts_chunk:
