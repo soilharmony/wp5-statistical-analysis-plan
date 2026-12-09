@@ -1,3 +1,9 @@
+---
+editor:
+  markdown:
+    wrap: sentence
+---
+
 # Abstract {.unnumbered}
 
 This report presents the Statistical Analysis Plan (StAP) for the SoilHarmony project. 

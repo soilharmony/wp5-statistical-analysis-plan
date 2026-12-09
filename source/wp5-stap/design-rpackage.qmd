@@ -1,3 +1,9 @@
+---
+editor:
+  markdown:
+    wrap: sentence
+---
+
 # Design of the R-package
 
 R

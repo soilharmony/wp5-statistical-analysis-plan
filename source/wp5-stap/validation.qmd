@@ -1,3 +1,9 @@
+---
+editor:
+  markdown:
+    wrap: sentence
+---
+
 # Validation
 
 Different validation metrics assess different aspects of the predictive performance, so to get a complete picture, a combination of metrics is necessary. 

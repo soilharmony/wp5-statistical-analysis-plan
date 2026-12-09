@@ -1,3 +1,9 @@
+---
+editor:
+  markdown:
+    wrap: sentence
+---
+
 # Pedotransfer functions
 
 chapter to list different statistical models under consideration for PTF

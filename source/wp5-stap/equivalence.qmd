@@ -1,3 +1,9 @@
+---
+editor:
+  markdown:
+    wrap: sentence
+---
+
 # Equivalent methods
 
 The SML allows member states to use non-reference methods if it can be verified that it provides equivalent results as the reference method.

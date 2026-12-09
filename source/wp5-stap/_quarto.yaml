@@ -21,6 +21,10 @@ book:
 bibliography: references.json
 csl: https://raw.githubusercontent.com/citation-style-language/styles/refs/heads/master/research-institute-for-nature-and-forest.csl
 
+editor:
+  markdown:
+    wrap: sentence
+
 format:
   pdf:
     mainfont: "Aptos"
