@@ -76,5 +76,58 @@
         "source": "DOI.org (Crossref)",
         "title": "Measurement Error Models",
         "type": "book"
+    },
+    {
+        "DOI": "10.1017/S1464793106007007",
+        "ISSN": "1464-7931",
+        "URL": "http://doi.wiley.com/10.1017/S1464793106007007",
+        "accessed": {
+            "date-parts": [
+                [
+                    2017,
+                    4,
+                    20
+                ]
+            ]
+        },
+        "author": [
+            {
+                "family": "Warton",
+                "given": "David I."
+            },
+            {
+                "family": "Wright",
+                "given": "Ian J."
+            },
+            {
+                "family": "Falster",
+                "given": "Daniel S."
+            },
+            {
+                "family": "Westoby",
+                "given": "Mark"
+            }
+        ],
+        "citationkey": "warton2006",
+        "container-title": "Biological Reviews",
+        "id": "warton2006",
+        "issue": "02",
+        "issued": {
+            "date-parts": [
+                [
+                    2006,
+                    5,
+                    30
+                ]
+            ]
+        },
+        "key": "73EQTU43",
+        "libraryid": "2",
+        "page": "259",
+        "providerkey": "Zotero",
+        "publisher": "Blackwell Publishing Ltd",
+        "title": "Bivariate line-fitting methods for allometry",
+        "type": "article-journal",
+        "volume": "81"
     }
 ]

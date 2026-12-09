@@ -39,8 +39,8 @@ But from the perspective of the future R package, maintenance will be far easier
 
 - Statistical models should be able to include additional predictors beside the non-reference method (primary predictor). Additional predictors may be necessary to increase the predictive accuracy of a model, because the relation between lab methods differs between levels of the secondary predictor, and to widen the domain of applicability (eg. land-use as secondary predictor to make the model applicable on more than 1 land-use category).
 - Soil descriptors have different features that require different statistical distributions (Gaussian, Student-$t$, log-normal, gamma, beta, ...). A statistical model that can handle these distributions is therefore necessary.
-- The statistical model should be able to handle non-linearities in the relation between both lab methods. This may be particular near the limits of the distribution where a linear trend may not be appropriate.
-- For soil descriptors where either or both lab methods have a lower limit of detection, the statistical model should be able to make predictions for left-censored data (eg. concentration of heavy metals).
+- The statistical model should be able to handle non-linearities in the relation between both lab methods. This may be particular near the limits of the distribution where a linear trend may not be appropriate. However, the non-linearity should be constrained to be monotonically increasing.
+- For soil descriptors where either or both lab methods have a lower limit of detection, the statistical model should be able to make predictions for left-censored data and use left-censored predictors (eg. concentration of heavy metals).
 - For soil texture (particle size distribution), the statistical model should acknowledge the compositional nature of the data: clay, silt and sand proportions are constrained to sum to 100%. This means that the model should preserve this constraint and that predictions should add up to 100% too.
 
 **Optional requirements**
@@ -52,15 +52,33 @@ But from the perspective of the future R package, maintenance will be far easier
 
 ## Candidate models for TFs (supply-side)
 
-input from WP1
+<!-- input from WP1 and the literature -->
 
-### Symmetric methods
+We group different candidate models under three large groups of models.
 
-PCA-like models: MA/SMA, Deming-regression, Passing-Bablok, Theil-Sen
+### Symmetric allometric methods
 
-### Asymmetric methods
+Different parametric and non-parametric bivariate models fall under this group: Deming (total least-squares) regression, (standardized) major axis regression, Passing-Bablok regression, Theil-Sen regression, York regression.
+They can be called symmetric because they consider there is measurement error in both lab methods in constrast to standard regression methods that only consider error in the outcome variable (reference lab method).
+Using the word allometry to describe them is however a better choice as this describes exactly what they are meant to do: they estimate how one variable scales with respect to another (@warton2006).
 
-Frequentist regression models
+Deming regression
+
+MA/SMA: PCA
+
+Passing-Bablok: robust
+
+Theil-Sen: robust
+
+York: correlation between measurement error
+
+### Asymmetric frequentist methods
+
+Frequentist regression models in many flavors: LM, GLM, quantile regression, GAM, GLMM, GAMM, robust models, ...
+
+can handle measurement error: ICC-correction on slope parameter
+
+### Asymmetric Bayesian methods
 
 Bayesian regression models
 
@@ -69,6 +87,85 @@ Bayesian regression models
 <br>
 
 ## Confronting demand- and supply-side
+
+In table @tbl-TF we summarise which model families contain the necessary features.
+Bivariate allometric methods are clearly not meeting the minimum requirements and are therefor not considered as candidates.
+Frequentist regression models do not take the prior knowledge into account that is available in the field of soil method-to-method transfer functions.
+More importantly from a practical perspective during the SoilHarmony project and beyond for long-term maintenance of the R package the different necessary features are spread across multiple R packages in the frequentist paradigm.
+This also means that TFs needing multiple features simultaneously are not handled by a single R package, making it necessary to develop them ourselves.
+The advantage of the Bayesian paradigm is that it naturally handles all of the features, plus can take prior knowledge into account and that all model types can be fit using a minumum of dependencies (R packages `brms` and `cmdstanr`).
+
+```{r}
+#| label: tbl-TF
+#| tbl-cap: >
+#|   Comparison of statistical model candidates for use as TF versus
+#|   SML-reporting and statistical requirements.
+
+library(tidyverse)
+library(googlesheets4)
+library(flextable)
+library(officer)
+
+gs4_auth()
+gsheet <- paste0(
+  "https://docs.google.com/spreadsheets/d/",
+  "1LEaSiAjdC6LDp36IZg5Bp0GE_hJLFQf0UzJpv_oVB7Q/edit?usp=sharing"
+)
+tf_supply_demand <- read_sheet(gsheet, col_types = "c")
+
+darkbrown <- rgb(124, 94, 57, maxColorValue = 250)
+
+ft <- flextable(tf_supply_demand) |>
+  autofit() |>
+  theme_box() |>
+  bg(bg = darkbrown, part = "header") |>
+  color(color = "white", part = "header")
+
+
+# format content of table
+target_cols <- c("Frequentist", "Bayesian", "Allometry")
+unicode_font <- "DejaVu Sans"
+
+for (col in target_cols) {
+  # row filter formulas
+  is_true  <- as.formula(paste0("~ `", col, "` == 'TRUE'"))
+  is_false <- as.formula(paste0("~ `", col, "` == 'FALSE'"))
+  ft <- ft |>
+    # replace "TRUE" with green check
+    mk_par(
+      i = is_true,
+      j = col,
+      value = as_paragraph(
+        as_chunk(
+          "✔",
+          props = fp_text(
+            color = "#2E7D32", bold = TRUE, font.family = unicode_font
+          )
+        )
+      )
+    ) |>
+    # replace "FALSE" with red cross
+    mk_par(
+      i = is_false,
+      j = col,
+      value = as_paragraph(
+        as_chunk(
+          "✘",
+          props = fp_text(
+            color = "#C62828", bold = TRUE, font.family = unicode_font
+          )
+        )
+      )
+    )
+}
+
+ft |>
+  align(i = 1:11, j = target_cols, align = "center", part = "body") |>
+  align(j = target_cols, align = "center", part = "header") |>
+  autofit()
+```
+
+<br>
 
 ## Simulation experiments
 
