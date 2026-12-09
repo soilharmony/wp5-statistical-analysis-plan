@@ -1,17 +1,92 @@
+---
+bibliography: references.json
+
+editor:
+  markdown:
+    wrap: sentence
+---
+
 # Transfer functions
 
-chapter to list different statistical models under consideration for TF
+The SoilHarmony grant agreement says to start from a supply- and demand-side analysis for the statistical analysis plan.
+This chapter will start with the demand-side: we will list all scientific and SML-reporting requirements that a TF will need to comply with.
+Then we will go to the supply-side and list different models that are currently being used for TFs: this supply-side analysis depends on the output of WP1 (literature review on TF; T1.2).
+We will confront the two sides to see which models meet the necessary requirements.
+When different candidate model types meet the requirements, a simulation experiment is set up to compare the performance of the candidates in order to make a recommendation of which model should be used in practice.
 
-describe results of simulation experiments: global idea is to say we don't need to consider measurement error ???
+```{=html}
+<!--
+As a first step, WP5 will develop a statistical analysis plan based on input from WP1, i.e., determining statistical practices in use regarding TF and PTF (supply-side analysis) and the requirements of the call and the SML (demand-side analysis). For the supply-side analysis, partners will determine which information needs to be extracted from published sources related to TF/PTF to make a statistical assessment of their quality and applicability. This will include, a.o., algorithm used, required input data, characteristics of the training data, uncertainty of the estimation, type of validation (non, cross-validation, or independent validation set). The various statistical methods will then be first divided into methods related to method comparison; methods associated with TF development and methods related to PTF development. Their underlying assumptions will be made explicit, and conceptually similar models/methods will be grouped. For instance, within TF models, a distinction will be made between asymmetrical (e.g. linear regression models) and symmetrical models (e.g. orthogonal or major axis regression, Deming regression, ...). Relevant literature on similar statistical techniques will also be drawn from other scientific domains. For the demand-side analysis, partners will translate the requirements of the call and SML to clearly defined research questions to which a specific statistical task can be attributed. The demand and supply sides will then be confronted with each other and synthesized, resulting in a list of methods suitable for answering the various research questions and statistical tasks. Potential knowledge gaps regarding statistical methods will be identified. Each of the research questions will naturally depend on the others, reflecting the TF and PTF life cycle (development, validation, use), which will form the basis of the statistical analysis plan. Best statistical practices will be identified and applied in the statistical analysis plan, which forms the backbone of WP5 tasks.
+-->
+```
 
-**Normal** 
-pH
+<br>
 
-**Gamma/lognormal**
-most of the soil descriptors
+## Requirements for TFs (demand-side)
 
-**Left-censored**
+**SML-reporting requirements**
 
-**Simplex**
-PSD
+In order for member states - that do not use the reference lab methods - to meet the SML reporting requirements, the TF should have the following features.
 
+- A TF should be able to make predictions in new data that has not been used during the calibration process.
+- The prediction should include the estimation of a point estimate and a measure of uncertainty (prediction or tolerance interval). Uncertainty on the parameters of the TF alone is not enough to derive the uncertainty on the predictions.
+
+**Statistical requirements**
+
+When we use a statistical model as a TF, this model should have the following requirements.
+When a single statistical model does not meet all requirements, different model types may be used depending on the soil descriptor.
+But from the perspective of the future R package, maintenance will be far easier when a single type of model meets all requirements.
+
+- Statistical models should be able to include additional predictors beside the non-reference method (primary predictor). Additional predictors may be necessary to increase the predictive accuracy of a model, because the relation between lab methods differs between levels of the secondary predictor, and to widen the domain of applicability (eg. land-use as secondary predictor to make the model applicable on more than 1 land-use category).
+- Soil descriptors have different features that require different statistical distributions (Gaussian, Student-$t$, log-normal, gamma, beta, ...). A statistical model that can handle these distributions is therefore necessary.
+- The statistical model should be able to handle non-linearities in the relation between both lab methods. This may be particular near the limits of the distribution where a linear trend may not be appropriate.
+- For soil descriptors where either or both lab methods have a lower limit of detection, the statistical model should be able to make predictions for left-censored data (eg. concentration of heavy metals).
+- For soil texture (particle size distribution), the statistical model should acknowledge the compositional nature of the data: clay, silt and sand proportions are constrained to sum to 100%. This means that the model should preserve this constraint and that predictions should add up to 100% too.
+
+**Optional requirements**
+
+- Including *a-priori* knowledge on model parameters. When certain parameters of the TF under consideration are known (fixed value) or the knowledge can be expressed in terms of a prior distribution, then this information should be leveraged in the calibration of the TF. For instance, the slope parameter in regression model will never be negative (increase in $X$ associated with a decrease in $Y$) and values near 1 are more likely than other values (both methods measuring the same soil descriptor). Leveraging this information through an informed prior distribution (for example a truncated normal distribution centered at 1) and using Bayesian inference can therefore be recommended.
+- Taking the measurement error from the predictor into account. Standard regression models give biased coefficients when the predictor contains measurement error (@fuller1987).
+
+<br>
+
+## Candidate models for TFs (supply-side)
+
+input from WP1
+
+### Symmetric methods
+
+PCA-like models: MA/SMA, Deming-regression, Passing-Bablok, Theil-Sen
+
+### Asymmetric methods
+
+Frequentist regression models
+
+Bayesian regression models
+
+(Bayesian) Error-in-variable models
+
+<br>
+
+## Confronting demand- and supply-side
+
+## Simulation experiments
+
+<!-- bla bla bla: because the demand- and supply-side analysis revealed that both Bayesian regression models and Bayesian EIV-models meet the requirements, we do a simulation experiment to compare them ....-->
+
+The following DGM are examined for a DDS-design:
+
+- Normal (Gaussian): soil descriptors like pH
+- Gamma: strictly positive soil descriptors (SOC, TN, ECEC, ...)
+- Left-censored Gamma: strictly positive soil descriptors for which the reference and/or non-reference methods have a lower limit-of-detection and values below it cannot be measured accurately (heavy-metals)
+- Simplex: particle size distribution is a compositional variable (elements constrained: clay + silt + sand = 100%)
+
+For a DS-design we only examine 1 DGM:
+
+- Normal (Gaussian)
+
+<!-- Appendix to show results or just a link to html files? -->
+
+<br>
+
+## Worked example of calibrating, validating and using a TF

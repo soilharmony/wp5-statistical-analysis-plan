@@ -40,5 +40,41 @@
         "publisher-place": "Switzerland",
         "title": "ISO 5725-2:2025 Accuracy (trueness and precision) of measurement methods and results - Part 2: Basic method for the determination of repeatability and reproducibility of a standard measurement method",
         "type": "report"
+    },
+    {
+        "DOI": "10.1002/9780470316665",
+        "ISBN": "978-0-471-86187-4 978-0-470-31666-5",
+        "URL": "https://onlinelibrary.wiley.com/doi/book/10.1002/9780470316665",
+        "accessed": {
+            "date-parts": []
+        },
+        "author": [
+            {
+                "family": "Fuller",
+                "given": "Wayne A."
+            }
+        ],
+        "citationkey": "fuller1987",
+        "collection-title": "Wiley Series in Probability and Statistics",
+        "edition": "1",
+        "id": "fuller1987",
+        "issued": {
+            "date-parts": [
+                [
+                    1987,
+                    6,
+                    30
+                ]
+            ]
+        },
+        "key": "UP62Y98C",
+        "language": "en",
+        "libraryid": "2",
+        "providerkey": "2509FBBE-5BB0-44C4-B119-6083A81ED673",
+        "publisher": "Wiley",
+        "rights": "http://doi.wiley.com/10.1002/tdm_license_1.1",
+        "source": "DOI.org (Crossref)",
+        "title": "Measurement Error Models",
+        "type": "book"
     }
 ]
