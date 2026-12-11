@@ -129,5 +129,60 @@
         "title": "Bivariate line-fitting methods for allometry",
         "type": "article-journal",
         "volume": "81"
+    },
+    {
+        "author": [
+            {
+                "family": "Passing",
+                "given": "H."
+            },
+            {
+                "family": "Bablok",
+                "given": "W."
+            }
+        ],
+        "container-title": "J Clin Chem Clin Biochem",
+        "id": "passing1983",
+        "issue": "11",
+        "issued": {
+            "date-parts": [
+                [
+                    1983,
+                    11
+                ]
+            ]
+        },
+        "key": "REP9IXKC",
+        "libraryid": "2",
+        "page": "709-720",
+        "providerkey": "Zotero",
+        "title": "A new biometrical procedure for testing the equality of measurements from two different analytical methods. Application of linear regression procedures for method comparison studies in clinical chemistry, Part I.",
+        "type": "article-journal",
+        "volume": "21"
+    },
+    {
+        "author": [
+            {
+                "family": "York",
+                "given": "D."
+            }
+        ],
+        "container-title": "American Journal of Physics",
+        "id": "york2004",
+        "issue": "72",
+        "issued": {
+            "date-parts": [
+                [
+                    2004
+                ]
+            ]
+        },
+        "key": "JIDKB48Q",
+        "libraryid": "2",
+        "page": "367-375",
+        "providerkey": "Zotero",
+        "section": "3",
+        "title": "Unified equations for the slope, intercept, and standard errors of the best straight line.",
+        "type": "article-journal"
     }
 ]

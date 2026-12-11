@@ -38,8 +38,9 @@ When a single statistical model does not meet all requirements, different model 
 But from the perspective of the future R package, maintenance will be far easier when a single type of model meets all requirements.
 
 - Statistical models should be able to include additional predictors beside the non-reference method (primary predictor). Additional predictors may be necessary to increase the predictive accuracy of a model, because the relation between lab methods differs between levels of the secondary predictor, and to widen the domain of applicability (eg. land-use as secondary predictor to make the model applicable on more than 1 land-use category).
-- Soil descriptors have different features that require different statistical distributions (Gaussian, Student-$t$, log-normal, gamma, beta, ...). A statistical model that can handle these distributions is therefore necessary.
+- Soil descriptors have different features that require different statistical distributions to describe them (Gaussian, Student-$t$, log-normal, gamma, beta, ...). A statistical model that can handle these distributions is therefore necessary.
 - The statistical model should be able to handle non-linearities in the relation between both lab methods. This may be particular near the limits of the distribution where a linear trend may not be appropriate. However, the non-linearity should be constrained to be monotonically increasing.
+- When the paired data contain a hierarchical structure, the model should be able to deal with this.
 - For soil descriptors where either or both lab methods have a lower limit of detection, the statistical model should be able to make predictions for left-censored data and use left-censored predictors (eg. concentration of heavy metals).
 - For soil texture (particle size distribution), the statistical model should acknowledge the compositional nature of the data: clay, silt and sand proportions are constrained to sum to 100%. This means that the model should preserve this constraint and that predictions should add up to 100% too.
 
@@ -56,29 +57,39 @@ But from the perspective of the future R package, maintenance will be far easier
 
 We group different candidate models under three large groups of models.
 
-### Symmetric allometric methods
+### Allometric methods
 
-Different parametric and non-parametric bivariate models fall under this group: Deming (total least-squares) regression, (standardized) major axis regression, Passing-Bablok regression, Theil-Sen regression, York regression.
-They can be called symmetric because they consider there is measurement error in both lab methods in constrast to standard regression methods that only consider error in the outcome variable (reference lab method).
+Different bivariate models fall under this group: Deming (total least-squares) regression, (standardized) major axis regression, Passing-Bablok regression, Theil-Sen regression, York regression.
+They can be called symmetric because they consider there is measurement error in both lab methods in contrast to standard regression methods that only consider error in the outcome variable (reference lab method); this means the same regression line is obtained no matter which variable is treated as outcome and which as predictor.
 Using the word allometry to describe them is however a better choice as this describes exactly what they are meant to do: they estimate how one variable scales with respect to another (@warton2006).
 
-Deming regression
+Deming regression, also known as total least-squares regression (REFERENCE) works under the assumption that the variance of the measurement error in both methods is equal.
+It minimizes the sum of squared difference between the observation and the regression line along both axes.
 
-MA/SMA: PCA
+Theil-Sen regression is a robust method that considers 
+
+
+MA/SMA: PCA minimization of orthogonal distances to the regression line
+minimization of triangular areas
 
 Passing-Bablok: robust
+@passing1983
 
-Theil-Sen: robust
 
-York: correlation between measurement error
 
-### Asymmetric frequentist methods
+York regression can be used to fit a line of best fit when the standard deviation of the measurement error is known in both methods and when additionally we know the correlation coefficient between the measurement errors (@york2004).
+In a DDS-design, the paired data can have correlated lab measurement error when the compound sample is pre-treated prior to splitting it.
+In a DS-design, correlated measurement error can arise from overlap or proximity between the point locations in the two field protocols.
+
+The tools to implement the above methods are spread over multiple R packages: `mcr` (Deming, Passing-Bablok, Theil-Sen), `geostats` (York), `sma3` (MA & SMA).
+
+### Frequentist statistical models
 
 Frequentist regression models in many flavors: LM, GLM, quantile regression, GAM, GLMM, GAMM, robust models, ...
 
 can handle measurement error: ICC-correction on slope parameter
 
-### Asymmetric Bayesian methods
+### Bayesian statistical models
 
 Bayesian regression models
 
@@ -93,7 +104,7 @@ Bivariate allometric methods are clearly not meeting the minimum requirements an
 Frequentist regression models do not take the prior knowledge into account that is available in the field of soil method-to-method transfer functions.
 More importantly from a practical perspective during the SoilHarmony project and beyond for long-term maintenance of the R package the different necessary features are spread across multiple R packages in the frequentist paradigm.
 This also means that TFs needing multiple features simultaneously are not handled by a single R package, making it necessary to develop them ourselves.
-The advantage of the Bayesian paradigm is that it naturally handles all of the features, plus can take prior knowledge into account and that all model types can be fit using a minumum of dependencies (R packages `brms` and `cmdstanr`).
+The advantage of the Bayesian paradigm is that it naturally handles all of the features, plus can take prior knowledge into account and that all model types can be fit using a minimum of dependencies (STAN language plus interface R packages).
 
 ```{r}
 #| label: tbl-TF
@@ -187,3 +198,288 @@ For a DS-design we only examine 1 DGM:
 <br>
 
 ## Worked example of calibrating, validating and using a TF
+
+Here we give a brief example of the complete workflow we will foresee in the SoilHarmony R package.
+We use an artificial dataset with small sample size, just to illustrate the main principles.
+We use the R package `brms` but further discussion will be necessary to choose the right package(s) for use in the SoilHarmony R package.
+
+```{r}
+library(tidyverse)
+
+# simulate datasets
+set.seed(123)
+
+beta0 <- 0.1
+beta1 <- 0.95
+sigma <- 0.2
+n_cal <- 100
+n_val <- 200
+n_new <- 10
+
+data_cal <- data.frame(X = rnorm(n_cal, 7, 1)) |>
+  mutate(
+    Y = beta0 + beta1 * X + rnorm(n_cal, 0, sigma),
+    Z = factor(rbinom(n_cal, 1, .5), 0:1, c("cropland", "other"))
+  )
+data_val <- data.frame(X = rnorm(n_val, 7, 1)) |>
+  mutate(Y = beta0 + beta1 * X + rnorm(n_val, 0, sigma))
+data_new <- data.frame(X = rnorm(n_new, 7, 1)) |>
+  mutate(Y = beta0 + beta1 * X + rnorm(n_new, 0, sigma))
+```
+
+**TF model calibration (WP2/WP3)**
+
+Let's say we have a dataset `data_cal` of paired soil pH measurements from a DDS-design using the reference method $Y$ and non-reference method $X$ and we have a secondary covariate denoting the land-use category (cropland vs. other; binary for simplicity) $Z$.
+The data are shown in @fig-demo.
+We consider the following candidate Bayesian linear regression models for the TF (same priors across models):
+
+$$
+\begin{align}
+(1)\quad Y_i &= \beta_0 + \beta_1x_i + \epsilon_i\\
+(2)\quad Y_i &= \beta_0 + \beta_1x_i + \beta_2z_i + \epsilon_i\\
+(3)\quad Y_i &= \beta_0 + \beta_1x_i + \beta_2z_i + \beta_3x_iz_i + \epsilon_i\\
+\text{Var}(\epsilon_i) &= \sigma^2 \\
+\beta_1 &\sim \mathcal{N}(1,\ 0.5^2) \\
+(\beta_0, \beta_2, \beta_3) &\sim \mathcal{N}(0,\ 10^2) \\
+\sigma &\sim t^+(3,\ 0,\ 2.5)
+\end{align}
+$$
+
+```{r}
+#| label: fig-demo
+#| fig-cap: >
+#|   Demonstration data mimicking soil pH values. N = 30
+
+ggplot(data_cal, aes(X, Y, color = Z)) +
+  geom_point() +
+  theme_minimal() +
+  theme(legend.position = "inside",
+        legend.position.inside = c(.8, .2)) +
+  geom_abline(slope = 1, intercept = 0, lty = 2) +
+  labs(x = "non-reference method", y = "reference method", 
+       color = "land-ude category", 
+       title = "Soil pH: paired data from DDS-design")
+```
+
+<!-- 
+# prior(normal(1, .5), class = "b", coef = "X", lb = 0)
+
+In brms we cannot use constrained priors on a single coefficient it seems,
+I tried to use a truncated normal on the slope for X (like we do in STAN),
+but that gives the following error message:
+  Error in `.validate_prior()`:
+  ! Prior argument 'coef' may not be specified when using boundaries.
+  Run `rlang::last_trace()` to see where the error occurred.
+-->
+
+```{r}
+#| label: tf-model-fitting
+#| echo: true
+
+library(brms)
+library(loo)
+
+# fit 3 regression models and use PSIS-LOO diagnostics
+# the summaries and primary diagnostic checks are commented out to keep the
+# output in the StAP document brief, these have all been inspected and showed
+# good fits to the data
+
+tf_mod1 <- brm(
+  Y ~ 1 + X,
+  family = gaussian(),
+  prior = c(
+    prior(normal(1, .5), class = "b", coef = "X"),
+    prior(normal(0, 10), class = "Intercept"),
+    prior(student_t(3, 0, 2.5), class = "sigma", lb = 0)
+  ),
+  chains = 4, cores = 4,
+  file = "demo_model1",
+  file_refit = "on_change",
+  backend = "cmdstanr",
+  data = data_cal,
+  silent = 2
+)
+# summary(tf_mod1)
+# plot(tf_mod1)
+# pp_check(tf_mod1, ndraws = 100)
+# loo(tf_mod1)
+
+tf_mod2 <- brm(
+  Y ~ 1 + X + Z,
+  family = gaussian(),
+  prior = c(
+    prior(normal(1, .5), class = "b", coef = "X"),
+    prior(normal(0, 10), class = "b", coef = "Zother"),
+    prior(normal(0, 10), class = "Intercept"),
+    prior(student_t(3, 0, 2.5), class = "sigma", lb = 0)
+  ),
+  chains = 4, cores = 4,
+  file = "demo_model2",
+  file_refit = "on_change",
+  backend = "cmdstanr",
+  data = data_cal,
+  silent = 2
+)
+# summary(tf_mod2)
+# plot(tf_mod2)
+# pp_check(tf_mod2, ndraws = 100)
+# loo(tf_mod2)
+
+tf_mod3 <- brm(
+  Y ~ 1 + X * Z,
+  family = gaussian(),
+  prior = c(
+    prior(normal(1, .5), class = "b", coef = "X"),
+    prior(normal(0, 10), class = "b", coef = "Zother"),
+    prior(normal(0, 10), class = "b", coef = "X:Zother"),
+    prior(normal(0, 10), class = "Intercept"),
+    prior(student_t(3, 0, 2.5), class = "sigma", lb = 0)
+  ),
+  chains = 4, cores = 4,
+  file = "demo_model3",
+  file_refit = "on_change",
+  backend = "cmdstanr",
+  data = data_cal,
+  silent = 2
+)
+# summary(tf_mod3)
+# plot(tf_mod3)
+# pp_check(tf_mod3, ndraws = 100)
+# loo(tf_mod3)
+```
+
+We compare the three candidate models using some common metrics (@tbl-compare-models). 
+In the SoilHarmony R package, we plan to include additional metrics like the prediction interval coverage probability and continuous ranked probability score but these are not shown here for brevity. 
+The first model - using only the non-reference method as predictor - comes out as the best model (not surprisingly as this was how the data were simulated).
+
+```{r}
+#| label: tbl-compare-models
+#| tbl-cap: >
+#|   Model performance indices.
+performance::compare_performance(
+  tf_mod1, tf_mod2, tf_mod3
+)
+```
+
+The idea would then be that this TF `tf_mod1` is uploaded somewhere (either in a database developped by WP6 or as part of the SoilHarmony R package; open discussion), and that it is given a status as "calibrated" (using the above metrics as additional information and meta-data about the samples that were used to calibrate it).
+
+**TF model validation (WP4)**
+
+In WP4, the calibrated TFs must then be validated against an independent sample of paired data from the same domain of applicability.
+Let's say we have such a dataset `data_val` of 200 observations.
+We make the predictions and calculate the 95% prediction interval coverage probability (PICP) and the RMSE of the point estimate (more metrics will be implemented in the SoilHarmony R package).
+@fig-preds shows the predictions and their uncertainty against the observed validation samples' reference method.
+The PICP is relatively close to the nominal value of 95%, with a small sample size of only `r n_cal` in the calibration dataset exact coverage is hard to reach so small under- or overestimation at this stage is expected.
+The RMSE is slightly larger than in the calibration dataset but not substantially larger.
+
+```{r}
+#| label: fig-preds
+#| fig-cap: >
+#|   Predicted versus observed reference method values in the independent 
+#|   validation dataset.
+
+preds <- posterior_predict(tf_mod1, newdata = data_val)
+
+data_preds <- data.frame(
+  yobs    = data_val$Y,
+  yhat    = apply(preds, 2, mean),
+  yhat_ll = apply(preds, 2, quantile, .025),
+  yhat_ul = apply(preds, 2, quantile, .975)
+) |>
+  mutate(cov = between(yobs, yhat_ll, yhat_ul))
+
+picp <- mean(data_preds$cov)
+rmse <- sqrt(mean((data_preds$yobs - data_preds$yhat)^2))
+  
+data_preds |>
+  ggplot(aes(yobs, yhat, ymin = yhat_ll, ymax = yhat_ul, color = cov)) +
+  geom_point() +
+  geom_errorbar() +
+  geom_abline(slope = 1, intercept = 0, lty = 2, color = "red") +
+  geom_text(aes(5, 8, label = sprintf("PICP = %.1f%%", 100 * picp)),
+            color = "black", size = 5) +
+  geom_text(aes(5, 7.5, label = sprintf("RMSE = %.2f", rmse)),
+            color = "black", size = 5) +
+  theme_minimal() +
+  theme(
+    legend.position = "inside",
+    legend.position.inside = c(.8, .2)
+  ) +
+  labs(x = "observed reference method", 
+       y = "predicted reference method\n(95% PI)",
+       color = "Observed value\nin 95% PI")
+```
+
+The idea is then that the status of this TF is updated to "validated" and that it's domain of applicability is defined exactly so that it can be used by users.
+A validation report should be made and added as supporting information.
+
+Possible status values could be:
+
+- validated
+- prediction errors substantially larger than during calibration
+- PICP too low/high
+- not enough validation samples available
+- ...
+
+**TF for prediction**
+
+A member state (or any other entity) who wishes to use this TF can either use the SoilHarmony R package or the graphical user interface (RShiny app) to transform it's own non-reference measures to the reference value.
+Let's say there is a member-state with 10 observed values of the non-reference method `xobs` and needs to report the estimated reference value for the SML.
+The SoilHarmony R package will provide the user with a summary table of the predictions in each soil sample (@tbl-predictions) and aggregate statistics at the level of the member state (@tbl-predictions2).
+
+```{r}
+#| label: tbl-predictions
+#| tbl-cap: >
+#|   Summary measures of the predicted values of the reference method 
+#|   (estimate, se, [95% PI]) in each individual soil sample.
+
+preds_new <- posterior_predict(tf_mod1, newdata = data_new)
+
+preds_ind <- data.frame(
+  id      = 1:n_new,
+  xobs    = round(data_new$X, 2),
+  yhat    = round(apply(preds_new, 2, mean), 2),
+  yhat_se = round(apply(preds_new, 2, sd), 3),
+  yhat_ll = round(apply(preds_new, 2, quantile, .025), 2),
+  yhat_ul = round(apply(preds_new, 2, quantile, .975), 2)
+)
+preds_ind
+```
+
+```{r}
+#| label: tbl-predictions2
+#| tbl-cap: >
+#|   Summary measures of the predicted values of the reference method 
+#|   (estimate, se, [95% PI]) across the 10 samples.
+
+# observed values of the non-reference method:
+#   sampling uncertainty
+mean_x <- mean(data_new$X)
+se_x   <- sd(data_new$X) / sqrt(nrow(data_new))
+
+# predicted value of the reference method: 
+#  TF-uncertainty + sampling-uncertainty
+
+# posterior draws of the sample mean across the 10 sites
+draw_means <- rowMeans(preds_new)
+
+# uncertainty from the TF
+se_tf <- sd(draw_means)
+
+# sampling variance
+var_spatial <- mean(apply(preds_new, 1, var)) / ncol(preds_new)
+
+# total SE combining both sources of uncertainty
+se_total <- sqrt(se_tf^2 + var_spatial)
+
+data.frame(
+  lab_method = c("non-reference method", "reference method (predicted)"),
+  mean  = c(mean_x, mean(draw_means)),
+  SE    = c(se_x, se_total),
+  CI_ll = c(qnorm(.025, mean_x, se_x), quantile(draw_means, .025, names = F)),
+  CI_ul = c(qnorm(.975, mean_x, se_x), quantile(draw_means, .975, names = F))
+)
+```
+
+In this example, the SE of the predicted reference method is actually smaller than that of the observed non-refernce method even though the former contains both sampling uncertainty and uncertainty from the TF-predictions.
+We took however an example with $\beta_1$ = 0.95 which causes that the scale of the reference method is narrower than that of the non-reference method, resulting in lower mean and SE (the uncertainty from the TF was not large enough to offset this effect; if we take for example $\sigma = 0.4$ then we see larger SE for the predicted reference method).
