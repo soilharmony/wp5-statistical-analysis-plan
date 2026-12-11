@@ -13,6 +13,7 @@ This chapter will start with the demand-side: we will list all scientific and SM
 Then we will go to the supply-side and list different models that are currently being used for TFs: this supply-side analysis depends on the output of WP1 (literature review on TF; T1.2).
 We will confront the two sides to see which models meet the necessary requirements.
 When different candidate model types meet the requirements, a simulation experiment is set up to compare the performance of the candidates in order to make a recommendation of which model should be used in practice.
+The chapter ends with a worked example that will be implemented in the SoilHarmony R package.
 
 ```{=html}
 <!--
@@ -34,8 +35,7 @@ In order for member states - that do not use the reference lab methods - to meet
 **Statistical requirements**
 
 When we use a statistical model as a TF, this model should have the following requirements.
-When a single statistical model does not meet all requirements, different model types may be used depending on the soil descriptor.
-But from the perspective of the future R package, maintenance will be far easier when a single type of model meets all requirements.
+When a single statistical model does not meet all requirements, different model types may be used depending on the soil descriptor, but from the perspective of the future R package, maintenance will be far easier when a single type of model meets all requirements.
 
 - Statistical models should be able to include additional predictors beside the non-reference method (primary predictor). Additional predictors may be necessary to increase the predictive accuracy of a model, because the relation between lab methods differs between levels of the secondary predictor, and to widen the domain of applicability (eg. land-use as secondary predictor to make the model applicable on more than 1 land-use category).
 - Soil descriptors have different features that require different statistical distributions to describe them (Gaussian, Student-$t$, log-normal, gamma, beta, ...). A statistical model that can handle these distributions is therefore necessary.
@@ -43,6 +43,7 @@ But from the perspective of the future R package, maintenance will be far easier
 - When the paired data contain a hierarchical structure, the model should be able to deal with this.
 - For soil descriptors where either or both lab methods have a lower limit of detection, the statistical model should be able to make predictions for left-censored data and use left-censored predictors (eg. concentration of heavy metals).
 - For soil texture (particle size distribution), the statistical model should acknowledge the compositional nature of the data: clay, silt and sand proportions are constrained to sum to 100%. This means that the model should preserve this constraint and that predictions should add up to 100% too.
+- Error propagation. The uncertainty from the applied TF should be able to be passed onward to subsequent calculations that take the predicted values as input data (eg. aggregating predictions in summary statistics at member-state level or using the predictions in a PTF).
 
 **Optional requirements**
 
@@ -56,32 +57,38 @@ But from the perspective of the future R package, maintenance will be far easier
 <!-- input from WP1 and the literature -->
 
 We group different candidate models under three large groups of models.
+The SoilHarmony grant agreement makes a distinction between symmetrical and asymmetrical models.
+The SML is in its nature however asymmetrical: it requires a mapping from one method to another $X \rightarrow Y$ and does not require that the opposite direction is done by the inverse transformation.
+We will however discuss 1 group of "symmetrical" methods because they are being used in the literature on method comparison studies and argue why they are not good TF-candidates.
 
 ### Allometric methods
 
 Different bivariate models fall under this group: Deming (total least-squares) regression, (standardized) major axis regression, Passing-Bablok regression, Theil-Sen regression, York regression.
-They can be called symmetric because they consider there is measurement error in both lab methods in contrast to standard regression methods that only consider error in the outcome variable (reference lab method); this means the same regression line is obtained no matter which variable is treated as outcome and which as predictor.
+They can be called symmetric because they consider there is measurement error in both lab methods in contrast to standard regression methods that only consider error in the outcome variable (reference lab method); this means the same regression line is obtained no matter which variable is treated as outcome and which as predictor ($X \leftrightarrow Y$).
 Using the word allometry to describe them is however a better choice as this describes exactly what they are meant to do: they estimate how one variable scales with respect to another (@warton2006).
 
-Deming regression, also known as total least-squares regression (REFERENCE) works under the assumption that the variance of the measurement error in both methods is equal.
+Deming regression (@deming1964) fits a line through the data that minimizes the following criterion: $\sum_{i=1}^N\left(\frac{(y_i - \beta_0 - \beta_1x_i)^2}{\delta} + (x_i - \hat{x}_i)^2 \right)$, with $\delta = \sigma^2_y/\sigma^2_x$ the assumed known ratio between the measurement error variances.
 It minimizes the sum of squared difference between the observation and the regression line along both axes.
+When $\delta$ = 1 (equal variance), it is called major axis regression (synonym: orthogonal regression) as the distance that is minimized is now equal to the orthogonal distance from an observation to the regression line.
+The regression line from major axis regression is the first principal component of the variance-covariance matrix of the two methods.
 
-Theil-Sen regression is a robust method that considers 
+Reduced major axis (RMA) (synonym: standardized major axis, SMA) regression is a variant of MA-regression where the minimization is performed on the sum of the area's of the right triangles formed by the regression line and the observed values (product of the distances to the regression line) (@warton2006, @ma2024).
+This is equivalent to first normalizing both variables to zero-mean/unit-variance and then performing a MA-regression.
+For the use in TF, MA and RMA are expected to yield very similar results as both outcomes are measuring the same property and use the same units.
 
+@ma2024 showed how (R)MA can be generalized to more than one predictor in a Bayesian framework.
+Total least-squares is another generalization of MA-regression to multiple predictors.
 
-MA/SMA: PCA minimization of orthogonal distances to the regression line
-minimization of triangular areas
+Two allometric methods that are more robust to outliers are Theil-Sen regression (@theil1992, @sen1968) and Passing-Bablok regression (@passing1983).
+Theil-Sen regression uses the median of the slopes between all pairs of points and works in any situation (Theil-Sen is actually not a symmetric method because inverting the roles will give a different regression line).
+Passing-Bablok may work in the application for TF because it assumes the slope of the regression to be positive which will always be the case.
+The algorithm to derive it is more complicated than the Theil-Sen regression because it allows both variables to contain measurement error.
 
-Passing-Bablok: robust
-@passing1983
-
-
-
-York regression can be used to fit a line of best fit when the standard deviation of the measurement error is known in both methods and when additionally we know the correlation coefficient between the measurement errors (@york2004).
-In a DDS-design, the paired data can have correlated lab measurement error when the compound sample is pre-treated prior to splitting it.
+York regression can be used to fit a line through the data when the standard deviation of the measurement error is known in both methods and when additionally we know the correlation coefficient between the measurement errors (@york2004).
+In a DDS-design, the paired data can have correlated lab measurement error when the compound sample is pre-treated prior to splitting it (i.e. both split-samples share the same pre-treatment).
 In a DS-design, correlated measurement error can arise from overlap or proximity between the point locations in the two field protocols.
 
-The tools to implement the above methods are spread over multiple R packages: `mcr` (Deming, Passing-Bablok, Theil-Sen), `geostats` (York), `sma3` (MA & SMA).
+The tools to implement the above methods are spread over multiple R packages: `mcr` (Deming, Passing-Bablok, Theil-Sen), `geostats` (York), `smatr` (MA & SMA).
 
 ### Frequentist statistical models
 
@@ -89,11 +96,22 @@ Frequentist regression models in many flavors: LM, GLM, quantile regression, GAM
 
 can handle measurement error: ICC-correction on slope parameter
 
-### Bayesian statistical models
+can they propagate the prediction uncertainty to subsequent calculations?
+don't think so
 
-Bayesian regression models
+### Bayesian regression models
 
-(Bayesian) Error-in-variable models
+same as above but with prior; easy to combine different features in same model whereas frequentist models usually tackle 1 or few features at a time
+
+spread over large
+
+measurement error through latent parameters
+
+```{=html}
+<!--
+bottom-line: EIV-models useful when a member-state would have access to the latent values of the non-reference method or knows the exact value of the measurement error SD/CV, but not otherwise, parsimonuous regression model better
+-->
+```
 
 <br>
 
@@ -171,7 +189,7 @@ for (col in target_cols) {
 }
 
 ft |>
-  align(i = 1:11, j = target_cols, align = "center", part = "body") |>
+  align(i = 1:12, j = target_cols, align = "center", part = "body") |>
   align(j = target_cols, align = "center", part = "header") |>
   autofit()
 ```
@@ -233,8 +251,7 @@ Let's say we have a dataset `data_cal` of paired soil pH measurements from a DDS
 The data are shown in @fig-demo.
 We consider the following candidate Bayesian linear regression models for the TF (same priors across models):
 
-$$
-\begin{align}
+$$\begin{align}
 (1)\quad Y_i &= \beta_0 + \beta_1x_i + \epsilon_i\\
 (2)\quad Y_i &= \beta_0 + \beta_1x_i + \beta_2z_i + \epsilon_i\\
 (3)\quad Y_i &= \beta_0 + \beta_1x_i + \beta_2z_i + \beta_3x_iz_i + \epsilon_i\\
@@ -242,8 +259,7 @@ $$
 \beta_1 &\sim \mathcal{N}(1,\ 0.5^2) \\
 (\beta_0, \beta_2, \beta_3) &\sim \mathcal{N}(0,\ 10^2) \\
 \sigma &\sim t^+(3,\ 0,\ 2.5)
-\end{align}
-$$
+\end{align}$$
 
 ```{r}
 #| label: fig-demo
@@ -261,6 +277,7 @@ ggplot(data_cal, aes(X, Y, color = Z)) +
        title = "Soil pH: paired data from DDS-design")
 ```
 
+```{=html}
 <!-- 
 # prior(normal(1, .5), class = "b", coef = "X", lb = 0)
 
@@ -271,6 +288,7 @@ but that gives the following error message:
   ! Prior argument 'coef' may not be specified when using boundaries.
   Run `rlang::last_trace()` to see where the error occurred.
 -->
+```
 
 ```{r}
 #| label: tf-model-fitting
@@ -348,8 +366,8 @@ tf_mod3 <- brm(
 # loo(tf_mod3)
 ```
 
-We compare the three candidate models using some common metrics (@tbl-compare-models). 
-In the SoilHarmony R package, we plan to include additional metrics like the prediction interval coverage probability and continuous ranked probability score but these are not shown here for brevity. 
+We compare the three candidate models using some common metrics (@tbl-compare-models).
+In the SoilHarmony R package, we plan to include additional metrics like the prediction interval coverage probability and continuous ranked probability score but these are not shown here for brevity.
 The first model - using only the non-reference method as predictor - comes out as the best model (not surprisingly as this was how the data were simulated).
 
 ```{r}

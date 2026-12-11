@@ -161,28 +161,215 @@
         "volume": "21"
     },
     {
+        "DOI": "10.1119/1.1632486",
+        "ISSN": "0002-9505",
+        "URL": "https://doi.org/10.1119/1.1632486",
+        "accessed": {
+            "date-parts": []
+        },
         "author": [
             {
                 "family": "York",
-                "given": "D."
+                "given": "Derek"
+            },
+            {
+                "family": "Evensen",
+                "given": "Norman M."
+            },
+            {
+                "family": "Martı́nez",
+                "given": "Margarita López"
+            },
+            {
+                "family": "De Basabe Delgado",
+                "given": "Jonás"
             }
         ],
+        "citationkey": "york2004a",
         "container-title": "American Journal of Physics",
+        "container-title-short": "Am. J. Phys.",
         "id": "york2004",
-        "issue": "72",
+        "issue": "3",
         "issued": {
             "date-parts": [
                 [
-                    2004
+                    2004,
+                    3,
+                    1
                 ]
             ]
         },
-        "key": "JIDKB48Q",
+        "key": "AQW6PTP4",
         "libraryid": "2",
         "page": "367-375",
         "providerkey": "Zotero",
-        "section": "3",
-        "title": "Unified equations for the slope, intercept, and standard errors of the best straight line.",
-        "type": "article-journal"
+        "source": "Silverchair",
+        "title": "Unified equations for the slope, intercept, and standard errors of the best straight line",
+        "type": "article-journal",
+        "volume": "72"
+    },
+    {
+        "ISBN": "978-0-486-64685-5",
+        "URL": "http://archive.org/details/statisticaladjus0000demi",
+        "accessed": {
+            "date-parts": []
+        },
+        "author": [
+            {
+                "family": "Deming",
+                "given": "W. Edwards"
+            }
+        ],
+        "citationkey": "deming1964",
+        "id": "deming1964",
+        "issued": {
+            "date-parts": [
+                [
+                    1964
+                ]
+            ]
+        },
+        "key": "PKICR4JP",
+        "language": "eng",
+        "libraryid": "2",
+        "number-of-pages": "294",
+        "providerkey": "Zotero",
+        "publisher": "Dover Publications",
+        "publisher-place": "New York",
+        "source": "Internet Archive",
+        "title": "Statistical adjustment of data",
+        "type": "book"
+    },
+    {
+        "DOI": "10.1002/bimj.202300279",
+        "ISSN": "1521-4036",
+        "URL": "https://onlinelibrary.wiley.com/doi/abs/10.1002/bimj.202300279",
+        "_eprint": "https://onlinelibrary.wiley.com/doi/pdf/10.1002/bimj.202300279",
+        "accessed": {
+            "date-parts": []
+        },
+        "author": [
+            {
+                "family": "Ma",
+                "given": "Zhihua"
+            },
+            {
+                "family": "Chen",
+                "given": "Ming-Hui"
+            }
+        ],
+        "citationkey": "ma2024",
+        "container-title": "Biometrical Journal",
+        "id": "ma2024",
+        "issue": "3",
+        "issued": {
+            "date-parts": [
+                [
+                    2024
+                ]
+            ]
+        },
+        "key": "I38BR5V3",
+        "language": "en",
+        "libraryid": "2",
+        "note": "_eprint: https://onlinelibrary.wiley.com/doi/pdf/10.1002/bimj.202300279",
+        "page": "2300279",
+        "providerkey": "Zotero",
+        "rights": "© 2024 Wiley-VCH GmbH.",
+        "source": "Wiley Online Library",
+        "title": "A Bayesian model-based reduced major axis regression",
+        "type": "article-journal",
+        "volume": "66"
+    },
+    {
+        "DOI": "10.1007/978-94-011-2546-8_20",
+        "ISBN": "978-94-010-5124-8 978-94-011-2546-8",
+        "URL": "http://link.springer.com/10.1007/978-94-011-2546-8_20",
+        "accessed": {
+            "date-parts": []
+        },
+        "author": [
+            {
+                "family": "Theil",
+                "given": "Henri"
+            }
+        ],
+        "citationkey": "theil1992",
+        "collection-editor": [
+            {
+                "family": "Hallet",
+                "given": "A. J. Hughes"
+            },
+            {
+                "family": "Marquez",
+                "given": "J."
+            }
+        ],
+        "collection-title": "Advanced Studies in Theoretical and Applied Econometrics",
+        "container-title": "Henri Theil’s Contributions to Economics and Econometrics",
+        "editor": [
+            {
+                "family": "Raj",
+                "given": "Baldev"
+            },
+            {
+                "family": "Koerts",
+                "given": "Johan"
+            }
+        ],
+        "id": "theil1992",
+        "issued": {
+            "date-parts": [
+                [
+                    1992
+                ]
+            ]
+        },
+        "key": "CSHD32LQ",
+        "language": "en",
+        "libraryid": "2",
+        "page": "345-381",
+        "providerkey": "Zotero",
+        "publisher": "Springer Netherlands",
+        "publisher-place": "Dordrecht",
+        "source": "DOI.org (Crossref)",
+        "title": "A Rank-Invariant Method of Linear and Polynomial Regression Analysis",
+        "type": "chapter",
+        "volume": "23"
+    },
+    {
+        "DOI": "10.1080/01621459.1968.10480934",
+        "ISSN": "0162-1459",
+        "URL": "https://www.tandfonline.com/doi/abs/10.1080/01621459.1968.10480934",
+        "accessed": {
+            "date-parts": []
+        },
+        "author": [
+            {
+                "family": "Sen",
+                "given": "Pranab Kumar"
+            }
+        ],
+        "container-title": "Journal of the American Statistical Association",
+        "id": "sen1968",
+        "issue": "324",
+        "issued": {
+            "date-parts": [
+                [
+                    1968,
+                    12,
+                    1
+                ]
+            ]
+        },
+        "key": "HKJJUBIF",
+        "libraryid": "2",
+        "page": "1379-1389",
+        "providerkey": "Zotero",
+        "publisher": "Taylor & Francis",
+        "source": "Taylor and Francis+NEJM",
+        "title": "Estimates of the Regression Coefficient Based on Kendall’s Tau",
+        "type": "article-journal",
+        "volume": "63"
     }
 ]
